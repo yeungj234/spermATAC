@@ -1,0 +1,8 @@
+Interphase.all
+atacHAK001
+atacHAK007
+atacHAK023
+Mitosis.all
+atacHAK002
+atacHAK024
+atacHAK025
