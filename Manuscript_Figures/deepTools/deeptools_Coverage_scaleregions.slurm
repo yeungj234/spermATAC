@@ -14,23 +14,19 @@ BIGWIG_FILES=$bigwigs
 GENOMIC_REGIONS=$regions
 
 # Output prefix for the results
-OUTPUT_PREFIX="1kb_coverage"
-
-GENOMIC_REGIONS=$(head -n $SLURM_ARRAY_TASK_ID $regions | tail -n 1) # text file containing paths to fasta files
-NAME=$(head -n $SLURM_ARRAY_TASK_ID $filename | tail -n 1) # text file containing names of future output directories
+OUTPUT_PREFIX="5kb_coverage"
 
 mkdir -p \
   "${outdir}/computeMatrix" \
   "${outdir}/plotProfile" \
   "${outdir}/plotHeatmap"
 
-GENOMIC_REGIONS=$(head -n $SLURM_ARRAY_TASK_ID $regions | tail -n 1) # text file containing paths to bed files
-NAME=$(head -n $SLURM_ARRAY_TASK_ID $filename | tail -n 1) # text file containing names of future output directories
+NAME=$filename
  computeMatrix scale-regions \
 	-S $BIGWIG_FILES \
 	-R $GENOMIC_REGIONS \
 	-b 5000 -a 5000 -bs=10 -p=max \
-	--regionBodyLength 1000 \
+	--regionBodyLength 5000 \
 	--startLabel "start" \
 	--endLabel "end" \
  	-out ${outdir}/computeMatrix/${OUTPUT_PREFIX}_${NAME}_matrix.gz \

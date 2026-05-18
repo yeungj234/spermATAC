@@ -248,7 +248,7 @@ Mitosis_peaks <- IvsM.masterpeaks[IvsM.masterpeaks %over% Mitosis_peaks]
 
 # all ATAC-seq peaks that overlap with centromere regions defined by Smith et al, 2021. 
 CENP_peaks <- IvsM.masterpeaks[IvsM.masterpeaks %over% CENPA_OwenSmith_regions]
-export.bed(CENP_peaks[ ,-3], con="/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/peaks/IvsM.masterpeaks_over_CENPA_GSE153058_xla_v10.2_cen.bed")
+export.bed(CENP_peaks[ ,-3], con="/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/deepTools/IvsM.masterpeaks_over_CENPA_GSE153058_xla_v10.2_cen.bed")
 ```
 
 # get significant peaks
@@ -313,12 +313,80 @@ dev.off()
 
 # merge bams from technical replicates from each condition, then convert into merged bigwigs
 ```{bash}
+# merge bams, sort & index
 sbatch -p hpc_bigmem_b /lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/merge_bams.slurm
+
+# convert bam to bigwig, scaled by 1/sizeFactor from DESeq2 (counts from 500bp tiles)
+sbatch -p hpc_l40_b /lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Justin_ATAC_pipeline/bamCoverage_bigwigs/bigwigs_markdups_final/bamCoverage_scaleFactor_noOffset_mergedbams.slurm 
 ```
 
-```{r}
+# plot accessibility signal from full fragments over ATAC-seq peaks that overlap with centromere regions defined by Smith et al, 2021. 
+```{bash}
+cd /lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/deepTools/output
+# by reference point: centered around the peak
+sbatch -p hpc_l40_a \
+--export=bigwigs="/lustre/fs4/fnbk_lab/scratch/hkonishi/spermATAC/ATAC_deep_sequencing_Novogene_10112024/Justin_ATAC_pipeline/bamCoverage_bigwigs/bigwigs_markdups_final/Interphase_merged_markdups_final_scaleFactornorm.bw /lustre/fs4/fnbk_lab/scratch/hkonishi/spermATAC/ATAC_deep_sequencing_Novogene_10112024/Justin_ATAC_pipeline/bamCoverage_bigwigs/bigwigs_markdups_final/Mitosis_merged_markdups_final_scaleFactornorm.bw",\
+regions=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/deepTools/IvsM.masterpeaks_over_CENPA_GSE153058_xla_v10.2_cen.bed,\
+filename="IvsM_signal.in.ATAC.peaks.over.CENP",\
+outdir=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/deepTools/output,\
+samplenames="Interphase Mitosis" \
+/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/deepTools/deeptools_Coverage_referencepoint.slurm
+
+# by scale region: whole peak region. 
+sbatch -p hpc_l40_a \
+--export=bigwigs="/lustre/fs4/fnbk_lab/scratch/hkonishi/spermATAC/ATAC_deep_sequencing_Novogene_10112024/Justin_ATAC_pipeline/bamCoverage_bigwigs/bigwigs_markdups_final/Interphase_merged_markdups_final_scaleFactornorm.bw /lustre/fs4/fnbk_lab/scratch/hkonishi/spermATAC/ATAC_deep_sequencing_Novogene_10112024/Justin_ATAC_pipeline/bamCoverage_bigwigs/bigwigs_markdups_final/Mitosis_merged_markdups_final_scaleFactornorm.bw",\
+regions=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/deepTools/IvsM.masterpeaks_over_CENPA_GSE153058_xla_v10.2_cen.bed,\
+filename="IvsM_signal.in.ATAC.peaks.over.CENP.scaleregions",\
+outdir=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/deepTools/output,\
+samplenames="Interphase Mitosis" \
+/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/deepTools/deeptools_Coverage_scaleregions.slurm
 ```
 
+
+# plot accessibility signal from Tn5 insertion cute sites over ATAC-seq peaks that overlap with centromere regions defined by Smith et al, 2021. 
+```{bash}
+cd /lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/deepTools/output
+# by reference point: centered around the peak
+sbatch -p hpc_l40_a \
+--export=bigwigs="/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Justin_ATAC_pipeline/bamCoverage_bigwigs/Tn5_insertion_Coverage_multimap/Interphase.all/Interphase.all.tn5.cutSites.scaleFactornorm.bw /lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Justin_ATAC_pipeline/bamCoverage_bigwigs/Tn5_insertion_Coverage_multimap/Mitosis.all/Mitosis.all.tn5.cutSites.scaleFactornorm.bw",\
+regions=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/deepTools/IvsM.masterpeaks_over_CENPA_GSE153058_xla_v10.2_cen.bed,\
+filename="IvsM_Tn5.cut.sites.in.ATAC.peaks.over.CENP",\
+outdir=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/deepTools/output,\
+samplenames="Interphase Mitosis" \
+/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/deepTools/deeptools_Coverage_referencepoint.slurm
+```
+
+# plot accessibility signal from full fragments over centromere regions defined by Smith et al, 2021. 
+```{bash}
+# by reference point: centered around the peak
+sbatch -p hpc_l40_a \
+--export=bigwigs="/lustre/fs4/fnbk_lab/scratch/hkonishi/spermATAC/ATAC_deep_sequencing_Novogene_10112024/Justin_ATAC_pipeline/bamCoverage_bigwigs/bigwigs_markdups_final/Interphase_merged_markdups_final_scaleFactornorm.bw /lustre/fs4/fnbk_lab/scratch/hkonishi/spermATAC/ATAC_deep_sequencing_Novogene_10112024/Justin_ATAC_pipeline/bamCoverage_bigwigs/bigwigs_markdups_final/Mitosis_merged_markdups_final_scaleFactornorm.bw",\
+regions=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/peaks/GSE153058_xla_v10.2_cen.bed,\
+filename="IvsM_signal.over.CENP",\
+outdir=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/deepTools/output,\
+samplenames="Interphase Mitosis" \
+/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/deepTools/deeptools_Coverage_scaleregions.slurm
+```
+
+# plot accessibility signal from Tn5 insertion cut sites over centromere regions defined by Smith et al, 2021. 
+```{bash}
+cd /lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/deepTools/output
+# by reference point: centered around the peak
+sbatch -p hpc_l40_a \
+--export=bigwigs="/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Justin_ATAC_pipeline/bamCoverage_bigwigs/Tn5_insertion_Coverage_multimap/Interphase.all/Interphase.all.tn5.cutSites.scaleFactornorm.bw /lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Justin_ATAC_pipeline/bamCoverage_bigwigs/Tn5_insertion_Coverage_multimap/Mitosis.all/Mitosis.all.tn5.cutSites.scaleFactornorm.bw",\
+regions=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/peaks/GSE153058_xla_v10.2_cen.bed,\
+filename="IvsM_Tn5.cut.sites.over.CENP",\
+outdir=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/deepTools/output,\
+samplenames="Interphase Mitosis" \
+/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/deepTools/deeptools_Coverage_scaleregions.slurm
+```
+
+# calculate and plot TSS enrichment
+```{bash}
+sbatch -p hpc_bigmem_a /lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/TSS_enrichment_scores/Justin_ATACseq_Pipeline_multimapping/run_array_job.sh
+
+# note: after inspecting the plots, I don't think we will go with showing this data. the multimapping seems to wash out the Tn5 insertion site coverage at the TSSes. I'll go with the enrichment scores from Nicole's ATAC-seq pipeline with the default bowtie parameters. 
+```
 
 # extract annotation info of significant peaks
 ```{r}
