@@ -1,0 +1,207 @@
+---
+title: "kmer_histograms"
+author: "Joanna Yeung"
+date: "2025-05-29"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+# run clumpify on fastq files with adapter trimmed (from Nicole's pipeline) 
+```{bash}
+sbatch -p hpc_l40_a --array=1-6 --export=inputfiles_R1=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/clumpify/inputfiles_R1.txt,inputfiles_R2=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/clumpify/inputfiles_R2.txt,outdir=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/clumpify,samplelist=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/clumpify/samplenames.txt clumpify_dedup.slurm
+```
+
+# scan each read in deduplicated fastq file for 25-mers from FCR monomers.
+```{bash}
+sbatch -p hpc_l40_a --array=1-6 --export=inputfiles=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/inputfiles_R1.txt,samplelist=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/samplenames.txt,outdir=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/output/25mers /lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/array_25mer_count.sh
+```
+# calculate the number of reads with x number of kmers found --summary
+```{bash}
+cd /lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/output/25mers
+
+sbatch -p hpc_l40_a /lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/output/calculate_kmer_freq_reads_summary.sh
+```
+
+# scan each read in deduplicated fastq file for 15-mers from FCR monomers.
+```{bash}
+cd /lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/output
+sbatch -p hpc_l40_a --array=1-6 --export=inputfiles=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/inputfiles_R1.txt,samplelist=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/samplenames.txt,outdir=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/output/15mers /lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/array_15mer_count.sh
+```
+# calculate the number of reads with x number of kmers found --summary
+```{bash}
+cd /lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/output/15mers
+
+sbatch -p hpc_l40_a /lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/output/calculate_kmer_freq_reads_summary.sh
+```
+# scan each read in deduplicated fastq file for 10-mers from FCR monomers.
+```{bash}
+cd /lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/output
+sbatch -p hpc_l40_a --array=1-6 --export=inputfiles=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/inputfiles_R1.txt,samplelist=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/samplenames.txt,outdir=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/output/10mers /lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/array_10mer_count.sh
+```
+# calculate the number of reads with x number of kmers found --summary
+```{bash}
+cd /lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/output/10mers
+
+sbatch -p hpc_l40_a /lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/output/calculate_kmer_freq_reads_summary.sh
+```
+
+# plot histogram of reads with x k-mer frequency
+```{r 25mers}
+setwd("/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/output/25mers")
+kmer_summary <- dir(pattern="summary.tsv")
+total_reads <- c(66233269, 91756371, 81105822 , 54252756, 62717380, 115703381) # from clumpify' seqkit_stats.txt
+names(total_reads) <- gsub("_counts_summary.tsv", "", kmer_summary)
+hist <- list()
+for(i in 1:length(kmer_summary)){
+        hist[[i]] <- read.table(kmer_summary[i], header=T, stringsAsFactors = FALSE)
+        hist[[i]]<- hist[[i]][!hist[[i]]$kmer_frequencies %in% "num_kmers_matched", ]
+        hist[[i]]$kmer_frequencies <- as.numeric(hist[[i]]$kmer_frequencies)
+        hist[[i]]$Percent_total_reads <- (hist[[i]]$Number_of_reads/total_reads[i])*100
+        hist[[i]]$sample <- names(total_reads)[i]
+}
+names(hist) <- names(total_reads) 
+hist <- hist[c(1,3,4,2,5,6)]
+
+hist_merged <- do.call(rbind, hist)
+hist_merged$sample <- factor(hist_merged$sample, levels=names(hist))
+hist_merged$Condition <- ifelse(hist_merged$sample %in% names(hist)[1:3], "Interphase", "Mitosis")
+library(ggplot2)
+pdf_dir <- "/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/Figures"
+pdf(paste0(pdf_dir, "/IvsM_25mer_freq_in_dedup_fastq-reads.pdf"), width=5, height=3)
+
+ggplot(hist_merged[!hist_merged$kmer_frequencies == 0, ], aes(x=kmer_frequencies, y=Percent_total_reads, color=sample,))+
+        geom_line(stat="identity", position="identity", size=1)+
+        scale_color_manual(values=c("#bfdede","#96CDCD","#528181", "#facbd9", "#FF82AB", "#a6496a"))+
+        ylim(0,0.025)+
+        ylab("% Total Reads")+
+        xlab("Number of 25-mers")+
+        ggtitle("Distribution of Reads with > 0 25-mers")+
+        theme_classic()
+dev.off()
+
+Reads_with_kmers_stats <- lapply(hist, function(x){percent_no_kmers_reads <- x[x$kmer_frequencies ==0, ]$Percent_total_reads
+                        percent_kmer_reads <- 100-percent_no_kmers_reads
+                        num_kmer_reads <- sum(x[!x$kmer_frequencies ==0, ]$Number_of_reads)
+                        df <- data.frame(Percent_kmer_reads=percent_kmer_reads, Number_of_kmer_reads=num_kmer_reads)
+                        return(df)
+                        })
+Reads_with_kmers_stats <- do.call(rbind, Reads_with_kmers_stats)
+Reads_with_kmers_stats$total_reads <- total_reads[c(1,3,4,2,5,6)]
+Reads_with_kmers_stats 
+```
+
+```{r 10mers}
+setwd("/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/output/10mers")
+kmer_summary <- dir(pattern="summary.tsv")
+total_reads <- c(66233269, 91756371, 81105822 , 54252756, 62717380, 115703381)
+names(total_reads) <- gsub("_counts_summary.tsv", "", kmer_summary)
+hist <- list()
+for(i in 1:length(kmer_summary)){
+        hist[[i]] <- read.table(kmer_summary[i], header=T, stringsAsFactors = FALSE)
+        hist[[i]]<- hist[[i]][!hist[[i]]$kmer_frequencies %in% "num_kmers_matched", ]
+        hist[[i]]$kmer_frequencies <- as.numeric(hist[[i]]$kmer_frequencies)
+        hist[[i]]$Percent_total_reads <- (hist[[i]]$Number_of_reads/total_reads[i])*100
+        hist[[i]]$sample <- names(total_reads)[i]
+}
+names(hist) <- names(total_reads) 
+hist <- hist[c(1,3,4,2,5,6)]
+
+hist_merged <- do.call(rbind, hist)
+hist_merged$sample <- factor(hist_merged$sample, levels=names(hist))
+hist_merged$Condition <- ifelse(hist_merged$sample %in% names(hist)[1:3], "Interphase", "Mitosis")
+library(ggplot2)
+
+pdf_dir <- "/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/Figures"
+pdf(paste0(pdf_dir, "/IvsM_10mer_freq_in_dedup_fastq-reads.pdf"), width=5, height=3)
+ggplot(hist_merged[!hist_merged$kmer_frequencies == 0, ], aes(x=kmer_frequencies, y=Percent_total_reads, color=sample,))+
+        geom_line(stat="identity", position="identity", size=1)+
+        scale_color_manual(values=c("#bfdede","#96CDCD","#528181", "#facbd9", "#FF82AB", "#a6496a"))+
+        ylim(0,8)+
+        ylab("% Total Reads")+
+        xlab("Number of 10-mers")+
+        ggtitle("Distribution of Reads with > 0 10-mers")+
+        theme_classic()
+
+ggplot(hist_merged[hist_merged$kmer_frequencies >=5, ], aes(x=kmer_frequencies, y=Percent_total_reads, color=sample,))+
+        geom_line(stat="identity", position="identity", size=1)+
+        scale_color_manual(values=c("#bfdede","#96CDCD","#528181", "#facbd9", "#FF82AB", "#a6496a"))+
+        ylim(0,0.08)+
+        ylab("% Total Reads")+
+        xlab("Number of 10-mers")+
+        ggtitle("Distribution of Reads with > 10-mers")+
+        theme_classic()
+dev.off()
+
+Reads_with_kmers_stats <- lapply(hist, function(x){percent_no_kmers_reads <- x[x$kmer_frequencies ==0, ]$Percent_total_reads
+                        percent_kmer_reads <- 100-percent_no_kmers_reads
+                        num_kmer_reads <- sum(x[!x$kmer_frequencies ==0, ]$Number_of_reads)
+                        df <- data.frame(Percent_kmer_reads=percent_kmer_reads, Number_of_kmer_reads=num_kmer_reads)
+                        return(df)
+                        })
+Reads_with_kmers_stats <- do.call(rbind, Reads_with_kmers_stats)
+Reads_with_kmers_stats$total_reads <- total_reads[c(1,3,4,2,5,6)]
+Reads_with_kmers_stats 
+```
+
+
+```{r 15mers}
+setwd("/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Centromeric_Repeat_Seq/count_kmers_in_fastq_verbose/output/15mers")
+kmer_summary <- dir(pattern="summary.tsv")
+total_reads <- c(66233269, 91756371, 81105822 , 54252756, 62717380, 115703381)
+names(total_reads) <- gsub("_counts_summary.tsv", "", kmer_summary)
+hist <- list()
+for(i in 1:length(kmer_summary)){
+        hist[[i]] <- read.table(kmer_summary[i], header=T, stringsAsFactors = FALSE)
+        hist[[i]]<- hist[[i]][!hist[[i]]$kmer_frequencies %in% "num_kmers_matched", ]
+        hist[[i]]$kmer_frequencies <- as.numeric(hist[[i]]$kmer_frequencies)
+        hist[[i]]$Percent_total_reads <- (hist[[i]]$Number_of_reads/total_reads[i])*100
+        hist[[i]]$sample <- names(total_reads)[i]
+}
+names(hist) <- names(total_reads) 
+hist <- hist[c(1,3,4,2,5,6)]
+
+hist_merged <- do.call(rbind, hist)
+hist_merged$sample <- factor(hist_merged$sample, levels=names(hist))
+hist_merged$Condition <- ifelse(hist_merged$sample %in% names(hist)[1:3], "Interphase", "Mitosis")
+library(ggplot2)
+library(cowplot)
+pdf_dir <- "/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/Manuscript_Figures/Figures"
+pdf(paste0(pdf_dir, "/IvsM_15mer_freq_in_dedup_fastq-reads.pdf"),  width=5, height=3)
+ggplot(hist_merged[!hist_merged$kmer_frequencies == 0, ], aes(x=kmer_frequencies, y=Percent_total_reads, color=sample,))+
+        geom_line(stat="identity", position="identity", size=1)+
+        scale_color_manual(values=c("#bfdede","#96CDCD","#528181", "#facbd9", "#FF82AB", "#a6496a"))+
+        ylim(0,0.025)+
+        ylab("% Total Reads")+
+        xlab("Number of 15-mers")+
+        ggtitle("Distribution of Reads with > 0 15-mers")+
+        theme_classic()
+
+ggplot(hist_merged[hist_merged$kmer_frequencies >=5, ], aes(x=kmer_frequencies, y=Percent_total_reads, color=sample,))+
+        geom_line(stat="identity", position="identity", size=1)+
+        scale_color_manual(values=c("#bfdede","#96CDCD","#528181", "#facbd9", "#FF82AB", "#a6496a"))+
+        ylim(0,0.02)+
+        ylab("% Total Reads")+
+        xlab("Number of 15-mers")+
+        ggtitle("Distribution of Reads with >=5 15-mers")+
+        theme_classic()
+dev.off()
+
+Reads_with_kmers_stats <- lapply(hist, function(x){percent_no_kmers_reads <- x[x$kmer_frequencies ==0, ]$Percent_total_reads
+                        percent_kmer_reads <- 100-percent_no_kmers_reads
+                        num_kmer_reads <- sum(x[!x$kmer_frequencies ==0, ]$Number_of_reads)
+                        df <- data.frame(Percent_kmer_reads=percent_kmer_reads, Number_of_kmer_reads=num_kmer_reads)
+                        return(df)
+                        })
+Reads_with_kmers_stats <- do.call(rbind, Reads_with_kmers_stats)
+Reads_with_kmers_stats$total_reads <- total_reads[c(1,3,4,2,5,6)]
+Reads_with_kmers_stats 
+```
