@@ -122,7 +122,7 @@ Access to a high-performance computing (HPC) environment is highly recommended.
    cd spermATAC
    ```
 
-3. Create the Conda environment:
+3. Create the Conda environment.
    For example: 
    ```bash
    conda env create -f Hide_R_env.yml
@@ -136,9 +136,8 @@ Access to a high-performance computing (HPC) environment is highly recommended.
 
 ### Typical installation time
 
-Installation time depends on internet connection, operating system, and package dependencies. [Insert estimated installation time based on testing.]
-
----
+Installing all Conda environments is estimated to take approximately 1–3 hours, depending on network connectivity, package resolution, and system resources. The **Hide_R_env** environment may require the most time due to its Bioconductor and CRAN dependencies.
+Installation times are estimates and may vary across systems.
 
 ## 3. Demo
 
@@ -146,8 +145,26 @@ Installation time depends on internet connection, operating system, and package 
 
 Raw sequencing data are publicly available through the Gene Expression Omnibus (GEO).
 
-- **GEO accession: [GSE350877](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE350877) reviewer token: khehekysjzwnnmr
+- **GEO accession:** [GSE350877](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE350877) reviewer token: khehekysjzwnnmr
 - **Raw sequencing data:** Available through the associated SRA records.
+
+### Expected Outputs
+
+Successful execution of the analysis workflows is expected to generate the intermediate files and analysis results required to reproduce the corresponding figures in the manuscript.
+
+These outputs include processed sequencing data, peak calls, coverage tracks, k-mer quantification results, differential chromatin accessibility analyses, and associated visualizations.
+
+The final expected outputs are the corresponding main and supplementary figures presented in the manuscript.
+
+### Expected Runtime and Computational Requirements
+
+The total runtime depends on sequencing depth, dataset size, CPU availability, memory, and disk I/O performance.
+
+The multi-mapping alignment step is expected to be one of the most computationally intensive parts of the workflow. Reads are aligned while allowing up to 20 genomic mapping locations (k = 20), which increases computational demands compared with conventional single-mapping alignment.
+
+On a typical desktop computer, execution of the complete pipeline may require **several hours to multiple days**, depending on the number of samples and available computational resources. Runtime may be substantially reduced when using a high-performance computing (HPC) environment with multiple CPU cores and sufficient memory.
+
+For reference, the pipeline was originally developed and executed in an HPC environment using SLURM. Desktop users should account for potentially longer execution times and ensure sufficient storage and memory are available.
 
 ### Instructions
 
@@ -407,9 +424,9 @@ DeepTools' `bamCoverage` function was used to convert BAM files into bigWig file
 
 BigWigs were normalized for sequencing depth using the inverse DESeq2 size factor as the scale factor:
 
-\[
-\text{Scale factor} = \frac{1}{\text{DESeq2 size factor}}
-\]
+<p align="center">
+  <strong>Scale factor</strong> = 1 / DESeq2 size factor
+</p>
 
 [bamCoverage normalization script](deepTools/bamCoverage_scaleFactor_noOffset.slurm)
 
@@ -749,18 +766,20 @@ The resulting distributions were visualized as histograms across 25-mer frequenc
 [K-mer frequency histogram analysis](kmer_analysis/count_kmers_in_fastq_verbose/Figures/kmer_histograms.Rmd)
 
 ---
+## 5. Standard ATAC-seq Preprocessing with pipeSeq
 
-## 5. Software and computational environment
+For comparison, standard ATAC-seq preprocessing was also performed using the `pipeSeq` [workflow](https://github.com/riscalab/pipeSeq) with its default Bowtie2 alignment parameters.
 
-The computational environment used for the analyses is provided in the accompanying Conda environment specification.
+The default alignment configuration uses Bowtie2 in paired-end mode, allowing fragments to be assigned to a single reported genomic alignment rather than explicitly retrieving multiple mapping locations.
 
-To recreate the environment:
+The relevant Bowtie2 command is:
 
 ```bash
-conda env create -f environment.yml
-
-conda activate Hide_ATAC
+bowtie2 -X 2000 -p 2*{threads} \
+    -x {config[genomeRef]} \
+    -1 {input.unzip1} \
+    -2 {input.unzip2}
 ```
 
-The environment includes the software and dependencies required for the ATAC-seq preprocessing, peak calling, IDR analysis, differential accessibility analysis, and FCR k-mer analysis.
+Unlike the custom multi-mapping workflow, which explicitly allows up to 20 reported alignment locations per read (`-k 20`), the default pipeSeq configuration uses Bowtie2's default reporting behavior. This provides a conventional ATAC-seq preprocessing reference for comparison with the multi-mapping analysis. 
 
