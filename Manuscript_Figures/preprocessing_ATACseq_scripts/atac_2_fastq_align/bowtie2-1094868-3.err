@@ -1,3 +1,0 @@
-[bam_sort_core] merging from 72 files and 8 in-memory blocks...
-[E::hts_idx_push] Unsorted positions on sequence #4: 37462600 followed by 37361587
-samtools index: failed to create index for "/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Justin_ATAC_pipeline/atac_2_fastq_align_05272025/atacHAK007/atacHAK007_1094868.bam"
