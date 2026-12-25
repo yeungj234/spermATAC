@@ -1,0 +1,3 @@
+[bam_sort_core] merging from 64 files and 8 in-memory blocks...
+[E::hts_idx_push] Chromosome blocks not continuous
+samtools index: failed to create index for "/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/Justin_ATAC_pipeline/atac_2_fastq_align_05272025/atacHAK024/atacHAK024_1094870.bam"
