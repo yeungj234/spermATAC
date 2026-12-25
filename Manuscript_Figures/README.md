@@ -4,6 +4,156 @@
 
 Correspondence: funabih@rockefeller.edu 
 
+## 1. System Requirements
+
+### Operating System
+
+The command-line workflows run on **64-bit Linux (x86-64)** with Bash and the SLURM workload manager.
+
+The pipeline was tested on the following system:
+
+| Component | Version |
+|:---|:---|
+| Linux | Rocky Linux 9.3 (Blue Onyx), kernel `5.14.0-362.8.1.el9_3.x86_64` |
+| SLURM | 23.11.4 |
+
+### Software Dependencies
+
+Software dependencies are managed using **Conda**. Each workflow uses a dedicated Conda environment, as listed below.
+
+The shell scripts activate their respective environments automatically. R Markdown files should be executed from the `Hide_R_env` environment.
+
+#### `fastq2bam` — Alignment, filtering, and read processing
+
+| Software | Version | Used for |
+|:---|:---|:---|
+| Bowtie2 | 2.3.4.3 | Multi-mapping alignment |
+| SAMtools | 1.9 | BAM filtering, sorting, and merging |
+| Picard | 2.20.3 | Duplicate marking and insert size analysis |
+| BEDTools | 2.28.0 | Peak merging, centromere overlap, and tagAlign conversion |
+| Java | 8 (OpenJDK 8.0.152) | Required by Picard |
+
+#### `macs2_python2` — Peak calling
+
+| Software | Version | Used for |
+|:---|:---|:---|
+| MACS2 | 2.1.2 (Python 2.7.16, NumPy 1.16.4) | Peak calling |
+
+#### `encode-atac-seq-pipeline` — Reproducible peaks, coverage plots, and Tn5 insertion tracks
+
+| Software | Version | Used for |
+|:---|:---|:---|
+| IDR | 2.0.4.2 (Python 3.7.0) | Reproducible peaks |
+| deepTools | 3.3.1 | Heatmaps and profiles (`computeMatrix`, `plotProfile`, `plotHeatmap`) |
+| BEDTools | 2.29.0 | Tn5 insertion coverage |
+| UCSC bedGraphToBigWig | 377 | Tn5 insertion bigWig tracks |
+
+#### `ATACseq` — Normalized coverage tracks
+
+| Software | Version | Used for |
+|:---|:---|:---|
+| deepTools | 3.3.0 | Normalized bigWig tracks (`bamCoverage`) |
+
+#### `Hide_ATAC` — Deduplication, k-mers, and read counting
+
+| Software | Version | Used for |
+|:---|:---|:---|
+| BBMap (Clumpify) | 38.18 | FASTQ deduplication |
+| SeqKit | 2.10.0 | FASTQ statistics |
+| Jellyfish | 2.2.10 | k-mer decomposition of FCR monomers |
+| Subread (featureCounts) | 2.1.1 | Read counting in peaks |
+| Java | 8 (OpenJDK 8.0.412) | Required by BBMap |
+
+#### `pyahocorasick` — k-mer matching
+
+Used by `count_kmers_in_fastq_verbose.py`.
+
+| Software | Version | Used for |
+|:---|:---|:---|
+| Python | 3.13.3 | k-mer matching |
+| pyahocorasick | 2.1.0 | Exact k-mer matching |
+| Biopython | 1.85 | FASTA and FASTQ parsing |
+
+#### `Hide_R_env` — Differential accessibility and figure generation
+
+Used by the R Markdown workflows:
+
+- `Manuscript_Figures/*.Rmd`
+- `scaleFactors_for_bamCoverage.Rmd`
+- `kmer_histograms.Rmd`
+
+| Software / Package | Version | Source |
+|:---|:---|:---|
+| R | 4.4.3 | Conda |
+| DESeq2 | 1.46.0 | Bioconductor |
+| GenomicRanges | 1.58.0 | Bioconductor |
+| GenomicFeatures | 1.58.0 | Bioconductor |
+| rtracklayer | 1.66.0 | Bioconductor |
+| txdbmaker | 1.2.0 | Bioconductor |
+| ChIPseeker | 1.42.0 | Bioconductor |
+| chromVAR | 1.28.0 | Bioconductor |
+| chromPlot | 1.34.0 | Bioconductor |
+| ggplot2 | 3.5.2 | CRAN |
+| pheatmap | 1.0.12 | CRAN |
+| cowplot | 1.1.3 | CRAN |
+| ggrepel | 0.9.6 | CRAN |
+| ggsci | 3.2.0 | CRAN |
+| eulerr | 7.0.2 | CRAN |
+| RColorBrewer | 1.1-3 | CRAN |
+| scales | 1.4.0 | CRAN |
+| readr | 2.1.5 | CRAN |
+| dplyr | 1.1.4 | CRAN |
+| tidyr | 1.3.1 | CRAN |
+
+### Hardware requirements
+Access to a high-performance computing (HPC) environment is highly recommended. 
+
+---
+
+## 2. Installation Guide
+
+### Instructions
+
+1. Install [Miniconda](https://www.anaconda.com/docs/getting-started/miniconda/install).
+2. Clone this repository:
+
+   ```bash
+   git clone https://github.com/yeungj234/spermATAC.git
+   cd spermATAC
+   ```
+
+3. Create the Conda environment:
+   For example: 
+   ```bash
+   conda env create -f Hide_R_env.yml
+   ```
+   
+4. Activate the environment:
+
+   ```bash
+   conda activate Hide_R_env
+   ```
+
+### Typical installation time
+
+Installation time depends on internet connection, operating system, and package dependencies. [Insert estimated installation time based on testing.]
+
+---
+
+## 3. Demo
+
+### Test dataset
+
+Raw sequencing data are publicly available through the Gene Expression Omnibus (GEO).
+
+- **GEO accession: [GSE350877](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE350877) reviewer token: khehekysjzwnnmr
+- **Raw sequencing data:** Available through the associated SRA records.
+
+### Instructions
+
+1. Download the test sequencing dataset from GEO/SRA.
+2. Activate the Conda environment.
+3. Follow the instructions in the **ATAC-seq Data Processing and Analysis** section to execute the analysis scripts.
 
 # ATAC-seq Data Processing and Analysis
 
