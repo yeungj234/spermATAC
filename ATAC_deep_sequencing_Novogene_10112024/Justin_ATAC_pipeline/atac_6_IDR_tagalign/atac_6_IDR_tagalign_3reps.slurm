@@ -52,37 +52,5 @@ macs2 callpeak -t ${OUTPUT_DIR}/${NAME}_Rep3.tn5.tagAlign.gz -f BED -n ${OUTPUT_
 ##Call peaks pooled sample
 macs2 callpeak -t ${OUTPUT_DIR}/${NAME}_pool.tn5.tagAlign.gz -f BED -n ${OUTPUT_DIR}/${NAME}_pool.tn5 -g 2.7e9 -p 0.01 --shift -75 --extsize 150 --nomodel -B --SPMR --keep-dup all --call-summits
 
-sort -k 8gr,8gr ${OUTPUT_DIR}/${NAME}_Rep1.tn5_peaks.narrowPeak | awk 'BEGIN{OFS="\t"}{$4="Peak_"NR ; print $0}' | head -n 300000 | gzip -nc > ${OUTPUT_DIR}/${NAME}_Rep1.tn5.narrowPeak.gz
-sort -k 8gr,8gr ${OUTPUT_DIR}/${NAME}_Rep2.tn5_peaks.narrowPeak | awk 'BEGIN{OFS="\t"}{$4="Peak_"NR ; print $0}' | head -n 300000 | gzip -nc > ${OUTPUT_DIR}/${NAME}_Rep2.tn5.narrowPeak.gz
-sort -k 8gr,8gr ${OUTPUT_DIR}/${NAME}_Rep3.tn5_peaks.narrowPeak | awk 'BEGIN{OFS="\t"}{$4="Peak_"NR ; print $0}' | head -n 300000 | gzip -nc > ${OUTPUT_DIR}/${NAME}_Rep3.tn5.narrowPeak.gz
-sort -k 8gr,8gr ${OUTPUT_DIR}/${NAME}_pool.tn5_peaks.narrowPeak | awk 'BEGIN{OFS="\t"}{$4="Peak_"NR ; print $0}' | head -n 300000 | gzip -nc > ${OUTPUT_DIR}/${NAME}_pool.tn5.narrowPeak.gz
 
-#apply IDR
-
-conda deactivate
-source activate encode-atac-seq-pipeline
-idr --samples ${OUTPUT_DIR}/${NAME}_Rep1.tn5.narrowPeak.gz ${OUTPUT_DIR}/${NAME}_Rep2.tn5.narrowPeak.gz \
---peak-list ${OUTPUT_DIR}/${NAME}_pool.tn5.narrowPeak.gz --input-file-type narrowPeak \
---output-file ${OUTPUT_DIR}/${NAME}_IDR_12.tn5.narrowPeak --rank p.value --soft-idr-threshold 0.05 \
---plot --use-best-multisummit-IDR
-
-idr --samples ${OUTPUT_DIR}/${NAME}_Rep2.tn5.narrowPeak.gz ${OUTPUT_DIR}/${NAME}_Rep3.tn5.narrowPeak.gz \
---peak-list ${OUTPUT_DIR}/${NAME}_pool.tn5.narrowPeak.gz --input-file-type narrowPeak \
---output-file ${OUTPUT_DIR}/${NAME}_IDR_23.tn5.narrowPeak --rank p.value --soft-idr-threshold 0.05 \
---plot --use-best-multisummit-IDR
-
-idr --samples  ${OUTPUT_DIR}/${NAME}_IDR_12.tn5.narrowPeak  ${OUTPUT_DIR}/${NAME}_IDR_23.tn5.narrowPeak \
---peak-list ${OUTPUT_DIR}/${NAME}_pool.tn5.narrowPeak.gz --input-file-type narrowPeak \
---output-file ${OUTPUT_DIR}/${NAME}_IDR_final.tn5.narrowPeak --rank p.value --soft-idr-threshold 0.05 \
---plot --use-best-multisummit-IDR
-
-IDR_THRESH_TRANSFORMED=$(awk -v p=0.05 'BEGIN{print -log(p)/log(10)}')
-
-awk 'BEGIN{OFS="\t"} $12>='"${IDR_THRESH_TRANSFORMED}"' {print $1,$2,$3,$4,$5,$6,$7,$8,$9,$10}' ${OUTPUT_DIR}/${NAME}_IDR_final.tn5.narrowPeak | \
-sort | uniq | sort -k7n,7n | gzip -nc > ${OUTPUT_DIR}/${NAME}_REP1_VS_REP2_VS_REP3.IDR0.05.narrowPeak.gz
-
-# skip blacklist filtering step because we don't have that for Xenopus + want to keep reads mapping to repetitive regions
-
-# generate redundant master peak set. 
-cat $(find -L -$PWD -name "*_REP1_VS_REP2_VS_REP3.IDR0.05.narrowPeak.gz") > $outdir/master_IDR_Peaks.narrowPeak.gz
 

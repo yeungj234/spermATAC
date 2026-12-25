@@ -9,14 +9,14 @@
 #SBATCH -o %x-%j-%a.out
 
 # example of sbatch command to run this script:
-# sbatch -p hpc_l40_a --array=1-2 --export=outdir=$(pwd),pval=0.2,peaknum=600000,samplelist=condition_names.txt IDR.slurm
+# sbatch -p hpc_l40_a --array=1-2 --export=outdir=$(pwd),pval=0.1,peaknum=600000,samplelist=condition_names.txt IDR.slurm
 
 NAME=$(head -n $SLURM_ARRAY_TASK_ID $samplelist | tail -n 1)
 OUTPUT_DIR=${outdir}/${NAME}
 
 source activate macs2_python2
 
-# typically top 300,000 highest signal peaks but I am testing out a higher cut-off value of 600,000 to keep more peaks. 
+# cut-off value of 600,000 peaks 
 sort -k 8gr,8gr ${OUTPUT_DIR}/${NAME}_Rep1.tn5_peaks.narrowPeak | awk 'BEGIN{OFS="\t"}{$4="Peak_"NR ; print $0}' | head -n $peaknum | gzip -nc > ${OUTPUT_DIR}/${NAME}_Rep1.${peaknum}.tn5.narrowPeak.gz
 sort -k 8gr,8gr ${OUTPUT_DIR}/${NAME}_Rep2.tn5_peaks.narrowPeak | awk 'BEGIN{OFS="\t"}{$4="Peak_"NR ; print $0}' | head -n $peaknum | gzip -nc > ${OUTPUT_DIR}/${NAME}_Rep2.${peaknum}.tn5.narrowPeak.gz
 sort -k 8gr,8gr ${OUTPUT_DIR}/${NAME}_Rep3.tn5_peaks.narrowPeak | awk 'BEGIN{OFS="\t"}{$4="Peak_"NR ; print $0}' | head -n $peaknum | gzip -nc > ${OUTPUT_DIR}/${NAME}_Rep3.${peaknum}.tn5.narrowPeak.gz
