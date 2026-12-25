@@ -1,8 +1,15 @@
 # Mitotic HIRA eviction preserves centromeric R-loops for chromosome segregation
 
-### Authors: Hide A. Konishi, Wenchao Qian*, Joanna L. Yeung*, Christopher Jenness, Christian Zierhut, Viviana I. Risca, Matthew C. Good, and Hironori Funabiki
+### Authors: Hide A. Konishi<sup>1</sup>, Wenchao Qian<sup>2,3,†,</sup>, Joanna L. Yeung<sup>4,†</sup>, Christopher Jenness<sup>1,</sup>, Christian Zierhut<sup>1,</sup>, Viviana I. Risca<sup>4</sup>, Matthew C. Good<sup>2,3,5</sup>, and Hironori Funabiki<sup>1*</sup>
 
-Correspondence: funabih@rockefeller.edu 
+1. Laboratory of Chromosome and Cell Biology, The Rockefeller University, New York, NY 10065
+2. Department of Cell and Developmental Biology, Perelman School of Medicine, University of Pennsylvania, Philadelphia, PA 19104
+3. Cell and Molecular Biology Graduate Group, Perelman School of Medicine, University of Pennsylvania, Philadelphia, PA 19104
+4. Laboratory of Genome Architecture and Dynamics, The Rockefeller University, New York, NY 10065
+5. Department of Bioengineering, School of Engineering and Applied Science, University of Pennsylvania, Philadelphia, PA 19104
+
+† These authors contributed equally.<br>
+* Correspondence: funabih@rockefeller.edu
 
 ## 1. System Requirements
 
@@ -106,7 +113,7 @@ Used by the R Markdown workflows:
 | tidyr | 1.3.1 | CRAN |
 
 ### Hardware requirements
-Access to a high-performance computing (HPC) environment is highly recommended. 
+There are no specific hardware requirements. Access to a high-performance computing (HPC) environment is highly recommended. 
 
 ---
 
@@ -141,9 +148,9 @@ Installation times are estimates and may vary across systems.
 
 ## 3. Demo
 
-### Test dataset
+### Sequencing datasets
 
-Raw sequencing data are publicly available through the Gene Expression Omnibus (GEO).
+Raw sequencing data are available through the Gene Expression Omnibus (GEO).
 
 - **GEO accession:** [GSE350877](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE350877) reviewer token: khehekysjzwnnmr
 - **Raw sequencing data:** Available through the associated SRA records.
@@ -164,13 +171,13 @@ The multi-mapping alignment step is expected to be one of the most computational
 
 On a typical desktop computer, execution of the complete pipeline may require **several hours to multiple days**, depending on the number of samples and available computational resources. Runtime may be substantially reduced when using a high-performance computing (HPC) environment with multiple CPU cores and sufficient memory.
 
-For reference, the pipeline was originally developed and executed in an HPC environment using SLURM. Desktop users should account for potentially longer execution times and ensure sufficient storage and memory are available.
+For reference, the pipeline was originally developed and executed in an HPC environment using SLURM. Desktop users should account for potentially longer execution times and ensure sufficient storage and memory are available. **Access to a high-performance computing (HPC) environment is highly recommended.** 
 
-### Instructions
+## 4. Instructions
 
 1. Download the test sequencing dataset from GEO/SRA.
 2. Activate the Conda environment.
-3. Follow the instructions in the **ATAC-seq Data Processing and Analysis** section to execute the analysis scripts.
+3. Follow the instructions in the ***ATAC-seq Data Processing and Analysis*** section to execute preprocessing and analysis scripts that reproduce figures/results from the manuscript. 
 
 # ATAC-seq Data Processing and Analysis
 
@@ -783,3 +790,66 @@ bowtie2 -X 2000 -p 2*{threads} \
 
 Unlike the custom multi-mapping workflow, which explicitly allows up to 20 reported alignment locations per read (`-k 20`), the default pipeSeq configuration uses Bowtie2's default reporting behavior. This provides a conventional ATAC-seq preprocessing reference for comparison with the multi-mapping analysis. 
 
+## System Requirements
+
+### Operating System
+
+pipeSeq runs on **64-bit Linux (x86-64)** with Bash and the SLURM workload manager. It is not designed to run natively on macOS or Windows.
+
+The pipeline has been tested on the following system, using the software versions listed below:
+
+| Component | Version |
+|:---|:---|
+| Linux | Rocky Linux 9.3 (Blue Onyx), kernel `5.14.0-362.8.1.el9_3.x86_64` |
+| SLURM | 23.11.4 |
+
+### Software Dependencies
+
+Dependencies are installed through **Conda**, in environments named `fastq2bam` (used by `fastq2bam.sh` and `CUTnTag.sh`) and `ATACseq` (used by `ATACseq.sh`). MACS2 runs in a separate Python 2 environment, `macs2_python2`, defined in `envs/macs2_python2.yaml`.
+
+#### `fastq2bam` — Core alignment, QC, and read processing
+
+Used by `fastq2bam.sh` and `CUTnTag.sh` (core dependencies are also used by `ATACseq.sh`).
+
+| Software | Version | Used for |
+|:---|:---|:---|
+| Python | 3.7.3 | Workflow and helper scripts |
+| Snakemake | 5.5.2 | Workflow management |
+| FastQC | 0.11.8 | Read quality control |
+| FastQ Screen | 0.13.0 | Contamination screening |
+| Bowtie2 | 2.3.4.3 | Alignment |
+| SAMtools (HTSlib) | 1.9 (1.9) | BAM processing |
+| Picard | 2.20.3 | Sorting, duplicate removal, insert sizes |
+| Java | 8 (OpenJDK 8.0.152) | Required by Picard and FastQC |
+| BEDTools | 2.28.0 | Blacklist filtering, coverage |
+| R | 3.6.0 | Insert size plots (base R only) |
+| pigz | 2.4 | Compression |
+| NumPy | 1.16.2 | Helper script, TSS enrichment |
+| Biopython | 1.73 | Paired-end adapter trimming |
+| python-Levenshtein | 0.12.0 | Paired-end adapter trimming |
+
+#### `ATACseq` — Additional ATAC-seq processing and TSS enrichment
+
+Used by `ATACseq.sh` (in addition to the core dependencies above).
+
+| Software | Version | Used for |
+|:---|:---|:---|
+| deepTools | 3.3.0 | Tn5 offset correction (`alignmentSieve`) |
+| UCSC `bedClip`, `bedGraphToBigWig` | 332 | bigWig tracks |
+| pysam | 0.15.3 | TSS enrichment |
+| Matplotlib | 3.0.3 | TSS enrichment plots |
+
+#### `macs2_python2` — Peak calling and signal tracks
+
+Defined in `envs/macs2_python2.yaml` and used by `ATACseq.sh`.
+
+| Software | Version | Used for |
+|:---|:---|:---|
+| MACS2 | 2.1.2 (with Python 2.7.16 and NumPy 1.16.4) | Peak calling and signal tracks |
+
+#### `--singleend` — Additional dependencies for single-end data
+
+| Software | Version | Used for |
+|:---|:---|:---|
+| Trim Galore | 0.6.6 | Adapter trimming |
+| Cutadapt | 1.18 | Called by Trim Galore |
