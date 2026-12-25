@@ -19,7 +19,22 @@ xenLae2_tiles <- xenLae2_tiles[grepl("Chr", seqnames(xenLae2_tiles))] # remove s
 export.gff(xenLae2_tiles, con="/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/peaks/XenLa10.1_500bptiles.gff")
 ```
 
-# import fragment counts under peaks 
+# count fragments under tiles. 
+```{bash}
+cd /lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/peaks
+# convert from gff to gtf extension (remove first 3 lines that are not coordinates)
+#$3 → set third column to read as peak for featureCounts script. 
+#$1 → chromosome (e.g., Chr1L)
+#$4 and $5 → start and end positions
+#$9="peak_id \"" $1 ":" $4 "-" $5 "\";" → sets the 9th column to desired format for featureCounts script
+#OFS="\t" keeps fields tab-separated
+awk 'BEGIN{OFS="\t"} {$3="peak"; $9="peak_id \"" $1 ":" $4 "-" $5 "\""; print}' XenLa10.1_500bptiles.gff |sed '1,3d'> XenLa10.1_500bptiles.gtf
+
+cd /lustre/fs4/fnbk_lab/scratch/hkonishi/ATAC_deep_sequencing_Novogene_10112024/Justin_ATAC_pipeline/atac_7_featureCounts
+sbatch -p hpc_l40s_b --array=1-6 --export=peakset_name="XenLa10.1_500bptiles",inputfiles=allreads_inputfiles.txt,peaks=/lustre/fs4/risc_lab/scratch/jyeung/for_Hide/ATAC_deep_sequencing_Novogene_10112024/peaks/XenLa10.1_500bptiles.gtf,outdir=/lustre/fs4/fnbk_lab/scratch/hkonishi/ATAC_deep_sequencing_Novogene_10112024/Justin_ATAC_pipeline/atac_7_featureCounts/Counts_in_500bp_tiles,samplelist=samplenames.txt atac_7_featureCounts.slurm
+```
+
+# import fragment counts under tiles 
 ```{r}
 setwd("/lustre/fs4/fnbk_lab/scratch/hkonishi/ATAC_deep_sequencing_Novogene_10112024/Justin_ATAC_pipeline/atac_7_featureCounts/Counts_in_500bp_tiles/")
 samplenames <- dir(pattern="atacHAK")
